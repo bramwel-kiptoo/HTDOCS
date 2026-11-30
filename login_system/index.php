@@ -1,7 +1,7 @@
 <?php
 
 session_start();
-
+ 
 ?>
 
 <!DOCTYPE html>
@@ -19,5 +19,18 @@ session_start();
             <?php echo
             htmlspecialchars($_SESSION["user_name"]); ?>
         </p>
+        <a href="dashboard.php">Go to Dashboard</a>
+        <br><br>
+        
+        <?php else: ?>
+            
+            <a href="logout.php">Logout</a>
+            <br><br>
+            <a href="register.php">Register</a>
+            <br><br>
+            <a href="login.php">Login</a>
+
+    <?php endif ?>
+
 </body>
 </html>
