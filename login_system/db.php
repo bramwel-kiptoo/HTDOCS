@@ -1,7 +1,7 @@
 <?php
 
 $host = "localhost";
-$dbname = "school_db";
+$dbname = "login_system";
 $username = "root";
 $password = "";
 
@@ -11,17 +11,13 @@ try{
         $username,
         $password
     );
-
-
-    $pdo = setAttribute(
-        PDO::ATTP_ERRMODE,
+    $pdo->setAttribute(
+        PDO::ATTR_ERRMODE,
         PDO::ERRMODE_EXCEPTION
     );
-    echo "Database connection successfully";
-
+    echo "Database connected successfully!";
 } catch(PDOException $e){
     die("Database connection failed");
 }
-
 
 ?>
