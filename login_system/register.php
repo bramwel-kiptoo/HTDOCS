@@ -1,86 +1,93 @@
 <?php
+session_start();
 require_once "db.php";
-$message ="";
 
+$errors = []; 
+$name = "";
+$email = "";
 
-if($_SERVER["REQUEST_METHOD"] == "POST"){
+if($_SERVER["REQUEST_METHOD"] == "POST" ){
     $name = trim($_POST["name"] ?? "");
     $email = trim($_POST["email"] ?? "");
     $password = $_POST["password"] ?? "";
+    $confirm = $_POST["confirm_password"] ?? "";
 
-    if(empty($name) || empty($email) || empty($password)){
-        $message = "All fields are required";
-    } elseif(!filter_var($email, FILTER_VALIDATE_EMAIL)){
-        $message = "Please enter a valid email address";
-    } elseif(strlen($password) < 8){
-        $message = "Password must be attlease 8 characters";
-    } else{
-        $hashedPassword = password_hash(
-            $password, PASSWORD_DEFAULT
-        );
+    if($name === ""){
+        $errors[] = "Name is required";
+    }
+    if(!filter_var($email, FILTER_VALIDATE_EMAIL)){
+        $errors[] = "Enter valid email address";
+    }
+    if(strlen($password) < 8){
+        $errors[] = "Password must be atlease 8 characters";
+    }
+    if($password !== $confirm){
+        $errors[] = "Password do not match.";
+    }
 
-        try{
-            $sql = "INSERT INTO users(name, email, password)
-                    VALUES(?, ?, ?)";
-            
+    // checks if the email exits and return the user if it get
+    if(empty($errors)){
+        $sql = "SELECT id FROM users WHERE email = ?";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([$email]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+        if($user){
+            $errors[] = "That email is already registered";
+        }else{  
+            $hash_password = password_hash($password, PASSWORD_DEFAULT);
+            $sql = "INSERT INTO users (name, email, password) VALUES(?, ?, ?)";
             $stmt = $pdo->prepare($sql);
             $stmt->execute([
                 $name,
                 $email,
-                $hashedPassword
+                $hash_password,
             ]);
-            $message = "Registration successful! You can now login";
-        } catch(PDOException $e){
-            if($e->getCode() ==23000){
-                $message = "This email is already registered";
-            } else{
-                $message = "Something went wrong. please try again";
-            }
-        }
 
+            header("Location: login.php?registered=1");
+            exit;
+            $errorrs[] = "Account created successfully. You can now <a href='login.php'>login</a>";
+        }
+        
     }
-}    
+
+}
 
 ?>
+
 
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
-    <link rel="stylesheet" href="style.css">
-
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register</title>
 </head>
 <body>
-    <h1>Create Account</h1>
+    <h2>Create Account</h2>
+    <?php foreach($errors as $error): ?>
+        <p style="color:red;"><?php echo htmlspecialchars($error); ?></p>
 
-    <?php if (!empty($message)): ?>
-
-        <p><?php echo htmlspecialchars($message); ?></p>
-    <?php endif; ?>
+    <?php endforeach; ?>
 
     <form action="register.php" method="POST">
-        <label>Full Name</label>
-        <input type="text" name="name" required>
+        <label>Name:</label>
+        <input type="text" name="name" value="<?php echo htmlspecialchars($name); ?>" required>
         <br><br>
 
-        <label>Email</label>
-        <input type="email" name="email" required>
+        <label>Email:</label>
+        <input type="email" name="email" value="<?php echo htmlspecialchars($email); ?>" required>
         <br><br>
 
-        <label>Password</label>
-        <input type="Password" name="password" required>
+        <label>Password:</label>
+        <input type="password" name="password" required>
+        <br><br>
+
+        <label>Confirm Password:</label>
+        <input type="password" name="confirm_password" required>
         <br><br>
 
         <button type="submit">Register</button>
-
     </form>
-    <p>
-        Already have an account?
-        <a href="login.php">Login here</a>
-    </p>
+    <p>Already have an account? <a href="login.php">Login here</a></p>
+    
 </body>
 </html>

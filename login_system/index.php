@@ -1,6 +1,11 @@
 <?php
-
 session_start();
+require_once "db.php";
+
+if(!isset($_SESSION["user_id"])){
+    header("Location: login.php");
+    exit;
+}
  
 ?>
 
@@ -9,9 +14,6 @@ session_start();
 <head>
 
     <link rel="stylesheet" href="style.css">
-
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Website</title>
 </head>
 <body>
@@ -24,14 +26,6 @@ session_start();
         </p>
         <a href="dashboard.php">Go to Dashboard</a>
         <br><br>
-        
-        <?php else: ?>
-
-            <a href="logout.php">Logout</a>
-            <br><br>
-            <a href="register.php">Register</a>
-            <br><br>
-            <a href="login.php">Login</a>
 
     <?php endif ?>
 

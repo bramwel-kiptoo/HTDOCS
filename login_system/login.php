@@ -1,5 +1,12 @@
 <?php
+session_start();
 require_once "db.php";
+
+if(isset($_SESSION["user_id"])){
+    header("Location: dashboard.php");
+    exit;
+}
+
 $message = "";
 
 if($_SERVER["REQUEST_METHOD"] == "POST"){
@@ -9,7 +16,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
     if(empty($email) || empty($password)){
         $message = "Please enter your email and password";
     } else{
-        $sql = "SELECT * FROM users WHERE email = ?";
+        $sql = "SELECT id, name, password FROM users WHERE email = ?";
         $stmt = $pdo->prepare($sql);
         $stmt->execute([$email]);
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -23,16 +30,14 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
 
         
 if($user && password_verify($password, $user["password"])){
-            session_start();
-            session_regenerate_id(true);
+             session_regenerate_id(true);
 
             $_SESSION["user_id"] = $user["id"];
             $_SESSION["user_name"] = $user["name"];
             $_SESSION["user_email"] = $user["email"];
 
             header("Location: dashboard.php");//it tells the browser to go to dashboard.php...this file is alwys at top
-                                                //of a file so that output is sent to the browser
-
+                 //of a file so that output is sent to the browser
             exit;//this stops php from executing the rest of the page
         } else{
             $message = "invalid email or password";
@@ -48,17 +53,18 @@ if($user && password_verify($password, $user["password"])){
 <head>
 
     <link rel="stylesheet" href="style.css">
-
-
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ 
     <title>Login</title>
 </head>
 <body>
     <h1>Login</h1>
-    <?php if(!empty($message)): ?>
-        <p><?php echo htmlspecialchars($message); ?></p>
+    <?php if(isset($_GET["registered"])): ?>
+        <p style="color:red;"> Registration successful. Please log in </p>
     <?php endif; ?>
+    <?php if($message): ?>
+        <p style="color:red;"><?php echo htmlspecialchars($message); ?></p>
+    <?php endif; ?>
+
 
     <form action="login.php" method="POST">
         <label>Email:</label>
