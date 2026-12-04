@@ -55,6 +55,8 @@ if(!isset($_SESSION["user_id"])){
     <br><br>
     <a href="change_password.php">Go to changePassword</a>
 
+    <br><br>
+    <a href="admin.php">Go to Admin Panel</a>
     
 </body>
 </html>

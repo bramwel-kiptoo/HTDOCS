@@ -16,7 +16,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
     if(empty($email) || empty($password)){
         $message = "Please enter your email and password";
     } else{
-        $sql = "SELECT id, name, password FROM users WHERE email = ?";
+        $sql = "SELECT id, name, email, password, role FROM users WHERE email = ?";
         $stmt = $pdo->prepare($sql);
         $stmt->execute([$email]);
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -35,6 +35,7 @@ if($user && password_verify($password, $user["password"])){
             $_SESSION["user_id"] = $user["id"];
             $_SESSION["user_name"] = $user["name"];
             $_SESSION["user_email"] = $user["email"];
+            $_SESSION["user_role"] = $user["role"];
 
             header("Location: dashboard.php");//it tells the browser to go to dashboard.php...this file is alwys at top
                  //of a file so that output is sent to the browser
