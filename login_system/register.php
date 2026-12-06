@@ -29,7 +29,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST" ){
     $confirm = $_POST["confirm_password"] ?? "";
     $submitted_token = $_POST["csrf_token"] ?? ""; //is the token submited by the form
 
-    
+
     if(!hash_equals($_SESSION["csrf_token"], $submitted_token)){
         http_response_code(403);
         die("Invalid CSRF token. Request rejected.");
@@ -122,7 +122,8 @@ if($_SERVER["REQUEST_METHOD"] == "POST" ){
         <input type="password" name="confirm_password" required>
         <br><br>
 
-        <button type="submit">Register</button>
+        <button type="submit">Register</button> 
+        <a href="forgot_password.php">Forgot Password</a>
     </form>
     <p>Already have an account? <a href="login.php">Login here</a></p>
     
