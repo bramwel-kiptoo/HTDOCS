@@ -2,6 +2,13 @@
 session_start();
 require_once "db.php";
 
+if(empty($_SESSION["csrf_token"])){ 
+    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+
+}
+
+
+
 if(isset($_SESSION["user_id"])){
     header("Location: dashboard.php");
     exit;
@@ -12,6 +19,12 @@ $message = "";
 if($_SERVER["REQUEST_METHOD"] == "POST"){
     $email = trim($_POST["email"] ?? "");
     $password = $_POST["password"] ?? "";
+$submitted_token = $_POST["csrf_token"] ?? ""; //is the token submited by the form
+
+if(!hash_equals($_SESSION["csrf_token"], $submitted_token)){
+    http_response_code(403);
+    die("Invalid CSRF token. Request rejected.");
+}
 
     if(empty($email) || empty($password)){
         $message = "Please enter your email and password";
@@ -69,6 +82,11 @@ if($user && password_verify($password, $user["password"])){
 
     <form action="login.php" method="POST">
         <label>Email:</label>
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>"
+        >
         <input
             type="email"
             name="email"

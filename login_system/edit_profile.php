@@ -28,6 +28,8 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
     $name = trim($_POST["name"] ?? "");
     $email = trim($_POST["email"] ?? "");
 
+    
+
     if(empty($name) || empty($email)){
         $message = "Name and email are required";
     } elseif(!filter_var($email, FILTER_VALIDATE_EMAIL)){

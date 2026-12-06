@@ -57,6 +57,9 @@ if(!isset($_SESSION["user_id"])){
 
     <br><br>
     <a href="admin.php">Go to Admin Panel</a>
+
+    <br><br>
+    <a href="delete_user.php">Delete User</a>
     
 </body>
 </html>

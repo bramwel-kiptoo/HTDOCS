@@ -2,6 +2,15 @@
 session_start();
 require_once "db.php";
 
+
+if(empty($_SESSION['csrf_token'])){
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
+
+
+
+
 if(!isset($_SESSION["user_id"])){
     header("Location: login.php");
     exit;
@@ -15,6 +24,13 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
     $new_password = $_POST["new_password"] ?? "";   
     $confirm_password = $_POST["confirm_password"] ?? "";
 
+    $submitted_token = $_POST['csrf_token'] ?? ""; //is the token submited by the form
+    if(!hash_equals($_SESSION['csrf_token'], $submitted_token)){
+        http_response_code(403);
+        die("Invalid CSRF token. Request rejected.");
+    }
+
+
     $sql = "SELECT password FROM users WHERE id = ?";
     $stmt = $pdo->prepare($sql);
     $stmt->execute([$user_id]);
@@ -22,7 +38,8 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
 
     if(!$user){
         $errors[] = "User account not found";
-    } elseif(!password_verify($current_password, $user["password"])){
+    }
+     elseif(!password_verify($current_password, $user["password"])){
         $errors[] = "Current password is incorrect";
     } elseif(strlen($new_password) < 8){
         $errors[] = "New password must be at least 8 characters long";
@@ -56,6 +73,11 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
 
         <form action="change_password.php" method="POST">
             <label>Current Password:</label>
+            <input 
+                type="hidden" 
+                name="csrf_token" 
+                value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>"
+            >
             <input type="password" name="current_password" required>
             <br><br>
             <label>New Password:</label>

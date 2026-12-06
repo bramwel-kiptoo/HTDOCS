@@ -2,6 +2,22 @@
 session_start();
 require_once "db.php";
 
+// remember that the $_SESSION allow the php to remember the logged in user e.g
+// $_SESSION["user_id"] = 5;
+// $_SESSION["user_name"] = "John Doe";
+ 
+ 
+
+
+if(empty($_SESSION["csrf_token"])){ 
+    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+    // now the php application has the CSRF token saved in the user's session 
+
+
+}
+
+
+
 $errors = []; 
 $name = "";
 $email = "";
@@ -11,6 +27,19 @@ if($_SERVER["REQUEST_METHOD"] == "POST" ){
     $email = trim($_POST["email"] ?? "");
     $password = $_POST["password"] ?? "";
     $confirm = $_POST["confirm_password"] ?? "";
+    $submitted_token = $_POST["csrf_token"] ?? ""; //is the token submited by the form
+
+    
+    if(!hash_equals($_SESSION["csrf_token"], $submitted_token)){
+        http_response_code(403);
+        die("Invalid CSRF token. Request rejected.");
+    }
+
+    // hash_equals() it checks the stored token in the session with the token submitted by the form
+
+    if(!is_string($submitted_token) || !hash_equals($_SESSION["csrf_token"], $submitted_token)){
+        $errors[] = "Invalid CSRF token. Request rejected.";
+    }
 
     if($name === ""){
         $errors[] = "Name is required";
@@ -45,7 +74,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST" ){
 
             header("Location: login.php?registered=1");
             exit;
-            $errorrs[] = "Account created successfully. You can now <a href='login.php'>login</a>";
+            $errors[] = "Account created successfully. You can now <a href='login.php'>login</a>";
         }
         
     }
@@ -69,6 +98,14 @@ if($_SERVER["REQUEST_METHOD"] == "POST" ){
     <?php endforeach; ?>
 
     <form action="register.php" method="POST">
+         <input 
+            type="hidden" 
+            name="csrf_token" 
+            value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>"
+                 
+        >
+
+
         <label>Name:</label>
         <input type="text" name="name" value="<?php echo htmlspecialchars($name); ?>" required>
         <br><br>
